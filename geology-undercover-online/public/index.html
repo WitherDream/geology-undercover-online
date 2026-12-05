@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>地质卧底 · 联机版</title>
+<meta name="theme-color" content="#5d4037">
+<style>
+  :root {
+    --bg:#f3ecdf; --card:#ffffff; --ink:#3c2f25; --muted:#8a7a68; --line:#e7dcc9;
+    --brown:#6d4c41; --brown-d:#5d4037; --amber:#e8930c; --red:#c0392b; --green:#2e7d32;
+    --purple:#6a5acd; --teal:#00897b; --orange:#e67e22;
+    --radius:18px; --shadow:0 6px 22px rgba(90,62,40,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:linear-gradient(165deg,#efe6d5 0%,#f7f0e3 45%,#eadfca 100%);color:var(--ink);min-height:100vh;display:flex;justify-content:center;}
+  #app{width:100%;max-width:520px;min-height:100vh;padding:20px 16px 44px;display:flex;flex-direction:column;}
+  .hidden{display:none !important;}
+
+  .brand{text-align:center;margin:6px 0 20px;}
+  .brand .logo{font-size:44px;line-height:1;}
+  .brand h1{font-size:26px;margin:8px 0 2px;letter-spacing:2px;color:var(--brown-d);font-family:Georgia,"Songti SC",serif;}
+  .brand p{margin:0;color:var(--muted);font-size:13px;}
+
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px;margin-bottom:16px;}
+  .card h2{margin:0 0 4px;font-size:17px;color:var(--brown-d);}
+  .card .sub{color:var(--muted);font-size:13px;margin-bottom:12px;line-height:1.6;}
+
+  .tags{display:flex;gap:8px;flex-wrap:wrap;}
+  .tag{border:1.5px solid var(--line);background:#faf5ea;color:var(--muted);padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;transition:all .15s;user-select:none;}
+  .tag.active{background:var(--brown);border-color:var(--brown);color:#fff;font-weight:600;}
+  .tag-cat{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;color:#fff;}
+  .cat-矿物学{background:var(--teal);}.cat-岩石学{background:var(--orange);}.cat-构造学{background:var(--purple);}
+
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .stepper .num{font-size:34px;font-weight:700;color:var(--brown-d);font-family:Georgia,serif;min-width:70px;text-align:center;}
+  .stepper .lbl{font-size:15px;color:var(--muted);flex:1;}
+  .btn-circle{width:46px;height:46px;border-radius:50%;border:none;font-size:24px;background:var(--brown);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .btn-circle:active{transform:scale(.92);}
+  .btn-circle.ghost{background:#efe7d8;color:var(--brown);}
+
+  .btn{display:block;width:100%;padding:15px;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;letter-spacing:1px;transition:transform .12s;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,var(--brown),var(--brown-d));color:#fff;box-shadow:0 6px 16px rgba(93,64,55,.28);}
+  .btn-amber{background:linear-gradient(135deg,#f5a623,var(--amber));color:#fff;box-shadow:0 6px 16px rgba(232,147,12,.3);}
+  .btn-ghost{background:#f4ecdd;color:var(--brown-d);}
+  .btn-sm{display:inline-block;width:auto;padding:10px 20px;font-size:14px;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;color:var(--ink);background:#fdfaf3;font-family:inherit;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brown);background:#fff;}
+
+  .roomcode{font-size:44px;font-weight:800;letter-spacing:8px;color:var(--brown-d);font-family:Georgia,serif;margin:4px 0;}
+  .qr{width:180px;height:180px;margin:10px auto;display:block;border-radius:10px;}
+  .shareurl{font-size:12px;color:var(--muted);word-break:break-all;margin:6px 0 10px;}
+
+  .plist{display:flex;flex-direction:column;gap:8px;}
+  .prow{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:#f7f1e4;border:1.5px solid var(--line);font-size:15px;}
+  .prow.off{opacity:.45;}
+  .pname{font-weight:600;}
+  .host{font-size:11px;background:var(--amber);color:#fff;padding:2px 7px;border-radius:6px;margin-left:4px;}
+  .you{font-size:11px;color:var(--teal);margin-left:4px;font-weight:700;}
+
+  .word-reveal{border:2px solid var(--amber);border-radius:16px;padding:36px 16px;text-align:center;background:#fffaf0;}
+  .word-reveal .term{font-size:46px;font-weight:800;color:var(--brown-d);font-family:Georgia,"Songti SC",serif;letter-spacing:2px;margin-top:8px;}
+
+  .banner{text-align:center;padding:14px;border-radius:14px;margin-bottom:14px;}
+  .banner .round{font-size:13px;opacity:.85;}
+  .banner .phase{font-size:20px;font-weight:800;letter-spacing:2px;}
+  .banner.desc{background:linear-gradient(135deg,#6a5acd,#4b3f9e);color:#fff;}
+  .banner.vote{background:linear-gradient(135deg,#c0392b,#8e2a20);color:#fff;}
+  .banner.end{background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;}
+
+  .players{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{padding:12px 15px;border-radius:12px;background:#f7f1e4;border:1.5px solid var(--line);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .15s;user-select:none;}
+  .chip:active{background:var(--brown);color:#fff;}
+
+  .result-box{text-align:center;}
+  .result-box .emoji{font-size:54px;}
+  .result-box .title{font-size:22px;font-weight:800;margin:8px 0 4px;}
+  .result-box .msg{color:var(--muted);font-size:14px;}
+  .reveal-list{margin-top:10px;text-align:left;}
+  .reveal-list .row{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px;}
+  .reveal-list .row:last-child{border-bottom:none;}
+  .reveal-list .word{font-weight:700;color:var(--brown-d);}
+  .badge{font-size:12px;padding:2px 8px;border-radius:6px;color:#fff;}
+  .badge.spy{background:var(--red);}.badge.civ{background:var(--green);}
+
+  .glossary-item{padding:11px 4px;border-bottom:1px solid var(--line);}
+  .glossary-item:last-child{border-bottom:none;}
+  .glossary-item .head{display:flex;align-items:center;gap:8px;}
+  .glossary-item .term{font-weight:700;font-size:16px;color:var(--brown-d);}
+  .glossary-item .def{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55;}
+  .glossary-group{font-size:14px;font-weight:800;color:var(--brown);margin:18px 0 6px;}
+
+  .toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(60,47,37,.94);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88%;}
+  .toast.show{opacity:1;}
+
+  .conn-banner{position:sticky;top:0;z-index:50;background:#c0392b;color:#fff;padding:10px 16px;text-align:center;font-size:14px;display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 12px;border-radius:12px;}
+  .conn-banner button{background:#fff;color:#c0392b;border:none;padding:6px 14px;border-radius:8px;font-weight:700;font-size:13px;}
+
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:auto;padding-top:18px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script src="/words.js"></script>
+<script>
+/* ============ 基础 ============ */
+const $app = document.getElementById('app');
+const LS_NAME = 'guName', LS_SESSION = 'guSession';
+const S = { ws:null, state:null, connected:false, pending:null };
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
+function vibrate(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||40); }catch(e){} }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function loadName(){ return localStorage.getItem(LS_NAME) || ''; }
+function loadSession(){ try{ return JSON.parse(localStorage.getItem(LS_SESSION)||'null'); }catch(e){ return null; } }
+function clearSession(){ localStorage.removeItem(LS_SESSION); }
+
+function send(t, payload){ if(S.ws && S.ws.readyState===1) S.ws.send(JSON.stringify({t, ...payload})); }
+function ensureWs(action, payload){
+  if(S.ws && S.ws.readyState === 1){ send(action, payload); return; }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(proto + '://' + location.host + '/ws');
+  S.ws = ws; S.pending = { action, payload };
+  ws.onopen = () => { S.connected = true; if(S.pending){ ws.send(JSON.stringify({t:S.pending.action, ...S.pending.payload})); S.pending=null; } };
+  ws.onmessage = e => onMessage(JSON.parse(e.data));
+  ws.onclose = () => { S.connected = false; S.pending = null; if(S.state) render(); };
+  ws.onerror = () => {};
+}
+function onMessage(msg){
+  if(msg.t === 'error'){ toast(msg.message || '出错了'); return; }
+  if(msg.t === 'state'){
+    S.state = msg;
+    try{ localStorage.setItem(LS_SESSION, JSON.stringify({code:msg.code, playerId:msg.me.id})); localStorage.setItem(LS_NAME, msg.me.name); }catch(e){}
+    render();
+  }
+}
+
+/* ============ 渲染 ============ */
+function render(){
+  if(!S.state){ renderEntry(); return; }
+  let inner;
+  switch(S.state.phase){
+    case 'lobby': inner = lobbyHTML(); break;
+    case 'deal': inner = dealHTML(); break;
+    case 'describe': inner = describeHTML(); break;
+    case 'vote': inner = voteHTML(); break;
+    case 'result': inner = resultHTML(); break;
+    case 'end': inner = endHTML(); break;
+    default: inner = '<div class="card">未知状态</div>';
+  }
+  const banner = (!S.connected)
+    ? '<div class="conn-banner">⚠️ 连接已断开 <button id="conn-retry">重新连接</button></div>' : '';
+  $app.innerHTML = banner + inner;
+  if(!S.connected){
+    const r = document.getElementById('conn-retry');
+    if(r) r.onclick = () => { const s = loadSession(); if(s) ensureWs('rejoin', s); else { S.state=null; render(); } };
+  }
+  bindByPhase();
+}
+
+/* ============ 首页 ============ */
+function renderEntry(){
+  const name = loadName();
+  const roomParam = new URLSearchParams(location.search).get('room') || '';
+  const session = loadSession();
+  $app.innerHTML = `
+  <div class="brand"><div class="logo">🪨</div><h1>地质卧底</h1><p>联机版 · 各自设备操作</p></div>
+  <div class="card">
+    <div class="field"><label>你的昵称</label><input id="entry-name" maxlength="12" placeholder="玩家" value="${escapeHtml(name)}"></div>
+    <div class="field"><label>房间号（加入时填写）</label><input id="entry-code" maxlength="6" placeholder="如 AB2CD" value="${escapeHtml(roomParam)}" style="text-transform:uppercase;"></div>
+  </div>
+  <button class="btn btn-primary" id="entry-create">🎮 创建房间</button>
+  <button class="btn btn-amber" id="entry-join" style="margin-top:10px;">🔑 加入房间</button>
+  ${session ? '<button class="btn btn-ghost" id="entry-rejoin" style="margin-top:10px;">🔁 重新连接上次房间</button>' : ''}
+  <div class="row-between" style="margin-top:14px;flex-wrap:wrap;">
+    <button class="btn btn-ghost btn-sm" id="entry-glossary">📖 词库</button>
+    <button class="btn btn-ghost btn-sm" id="entry-rules">📜 规则</button>
+  </div>
+  <div class="foot">同一房间的玩家各自打开链接、输入房间号即可</div>`;
+  const getName = () => { const v=(document.getElementById('entry-name').value||'').trim().slice(0,12)||'玩家'; localStorage.setItem(LS_NAME,v); return v; };
+  document.getElementById('entry-create').onclick = () => ensureWs('create', { name: getName() });
+  document.getElementById('entry-join').onclick = () => {
+    const c = (document.getElementById('entry-code').value||'').trim().toUpperCase();
+    if(!c){ toast('请输入房间号'); return; }
+    ensureWs('join', { name: getName(), code: c });
+  };
+  const rejoin = document.getElementById('entry-rejoin');
+  if(rejoin) rejoin.onclick = () => ensureWs('rejoin', session);
+  document.getElementById('entry-glossary').onclick = () => showGlossary();
+  document.getElementById('entry-rules').onclick = () => showRules();
+}
+
+/* ============ 大厅 ============ */
+function lobbyHTML(){
+  const st = S.state, me = st.me;
+  const shareUrl = location.href.split('?')[0] + '?room=' + st.code;
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(shareUrl);
+  let html = `
+  <div class="brand"><div class="logo">⛺</div><h1>房间 ${escapeHtml(st.code)}</h1><p>${st.totalPlayers} 人已就位</p></div>
+  <div class="card" style="text-align:center;">
+    <div class="roomcode">${escapeHtml(st.code)}</div>
+    <div class="sub">让朋友扫码或输入房间号加入</div>
+    <img class="qr" src="${qr}" alt="二维码" onerror="this.style.display='none'">
+    <div class="shareurl">${escapeHtml(shareUrl)}</div>
+    <button class="btn btn-ghost btn-sm" id="copy-link">📋 复制邀请链接</button>
+  </div>
+  <div class="card">
+    <h2>玩家（${st.totalPlayers}）</h2>
+    <div class="plist">
+      ${st.players.map(p => `
+        <div class="prow ${p.connected?'':'off'}">
+          <span class="pname">${escapeHtml(p.name)}${p.isHost?' <span class="host">房主</span>':''}${p.id===me.id?' <span class="you">(你)</span>':''}</span>
+          ${me.isHost && !p.isHost ? `<button class="btn btn-ghost btn-sm kick" data-id="${p.id}">移除</button>` : ''}
+        </div>`).join('')}
+    </div>
+  </div>`;
+  if(me.isHost){
+    html += `
+    <div class="card">
+      <h2>房主设置</h2>
+      <div class="field"><label>词库范围</label>
+        <div class="tags" id="cat-tags">${['全部','矿物学','岩石学','构造学'].map(c=>`<div class="tag ${st.category===c?'active':''}" data-c="${c}">${c}</div>`).join('')}</div>
+      </div>
+      <div class="stepper">
+        <div class="lbl">卧底人数</div>
+        <button class="btn-circle ghost" id="uc-minus">−</button><div class="num" id="uc-val">${st.undercoverCount}</div><button class="btn-circle" id="uc-plus">＋</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="start-game">🚀 开始游戏</button>`;
+  } else {
+    html += '<div class="card" style="text-align:center;"><div class="sub">等待房主开始游戏…</div></div>';
+  }
+  html += '<button class="btn btn-ghost" id="leave-room" style="margin-top:12px;">🚪 离开房间</button>';
+  return html;
+}
+function bindLobby(){
+  const st = S.state, me = st.me;
+  const copy = document.getElementById('copy-link');
+  if(copy) copy.onclick = () => {
+    const shareUrl = location.href.split('?')[0] + '?room=' + st.code;
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(shareUrl).then(()=>toast('已复制链接')).catch(()=>toast(shareUrl)); }
+    else { toast(shareUrl); }
+  };
+  document.querySelectorAll('.kick').forEach(b => b.onclick = () => send('kick', { playerId: b.dataset.id }));
+  const leave = document.getElementById('leave-room');
+  if(leave) leave.onclick = () => { clearSession(); if(S.ws){ try{S.ws.close();}catch(e){} S.ws=null; } S.state=null; render(); };
+  if(me.isHost){
+    document.querySelectorAll('#cat-tags .tag').forEach(t => t.onclick = () => send('setConfig', { category: t.dataset.c }));
+    document.getElementById('uc-minus').onclick = () => send('setConfig', { category: st.category, undercoverCount: st.undercoverCount - 1 });
+    document.getElementById('uc-plus').onclick = () => send('setConfig', { category: st.category, undercoverCount: st.undercoverCount + 1 });
+    document.getElementById('start-game').onclick = () => send('start', {});
+  }
+}
+
+/* ============ 发牌 ============ */
+function dealHTML(){
+  const st = S.state, me = st.me;
+  return `
+  <div class="brand"><div class="logo">🎴</div><h1>你的词语</h1><p>请确保只有你自己看到</p></div>
+  <div class="word-reveal">
+    <div><span class="tag-cat cat-${me.cat}">${escapeHtml(me.cat||'')}</span></div>
+    <div class="term">${escapeHtml(me.word)}</div>
+  </div>
+  ${me.ready
+    ? '<div class="card" style="text-align:center;"><div class="sub">✅ 已确认，等待其他玩家…</div></div>'
+    : '<button class="btn btn-primary" id="ack" style="margin-top:16px;">我记住了</button>'}
+  <div class="sub" style="text-align:center;margin-top:12px;">已确认 ${st.readyCount} / ${st.totalPlayers}</div>`;
+}
+function bindDeal(){ const ack = document.getElementById('ack'); if(ack) ack.onclick = () => { send('ack', {}); vibrate(30); }; }
+
+/* ============ 描述 ============ */
+function describeHTML(){
+  const st = S.state, me = st.me;
+  const alive = st.players.filter(p => p.alive);
+  let html = `
+  <div class="banner desc"><div class="round">第 ${st.round} 轮</div><div class="phase">💬 描述阶段</div></div>`;
+  if(!me.alive){
+    html += '<div class="card" style="text-align:center;"><div class="sub">你已出局，请观战</div></div>';
+  } else {
+    html += `
+    <div class="card">
+      <h2>存活玩家</h2>
+      <div class="players">${alive.map(p=>`<div class="chip" style="cursor:default;">${escapeHtml(p.name)}${p.id===me.id?' (你)':''}</div>`).join('')}</div>
+      <div class="sub" style="margin-top:10px;">本轮依次描述自己的词语，<b>不要直接说出词语</b>。</div>
+    </div>`;
+  }
+  html += me.isHost
+    ? '<button class="btn btn-primary" id="to-vote">🗳️ 进入投票阶段</button>'
+    : '<div class="card" style="text-align:center;"><div class="sub">描述结束后，等待房主进入投票…</div></div>';
+  return html;
+}
+function bindDescribe(){ const b = document.getElementById('to-vote'); if(b) b.onclick = () => send('toVote', {}); }
+
+/* ============ 投票 ============ */
+function voteHTML(){
+  const st = S.state, me = st.me;
+  if(!me.alive){
+    return `
+    <div class="banner vote"><div class="round">第 ${st.round} 轮</div><div class="phase">🗳️ 投票阶段</div></div>
+    <div class="card" style="text-align:center;"><div class="sub">你已出局，请观战。等待投票结束…（已投 ${st.votedCount}/${st.aliveCount}）</div></div>`;
+  }
+  const candidates = st.players.filter(p => p.alive && p.id !== me.id);
+  const body = me.voted
+    ? `<div style="text-align:center;"><div style="font-size:44px;">✅</div><div class="sub" style="margin-top:6px;">你已投票，等待其他玩家…</div></div>`
+    : `<div class="players" id="vote-list">${candidates.map(p=>`<div class="chip" data-id="${p.id}">${escapeHtml(p.name)}</div>`).join('')}</div>`;
+  return `
+  <div class="banner vote"><div class="round">第 ${st.round} 轮</div><div class="phase">🗳️ 投票阶段</div></div>
+  <div class="card">
+    <h2>${me.voted ? '已投票' : '请投票'}</h2>
+    <div class="sub">${me.voted ? '' : '点击你认为的卧底（不能投自己）'} · 已投 ${st.votedCount}/${st.aliveCount}</div>
+    ${body}
+  </div>
+  ${me.isHost ? '<button class="btn btn-ghost" id="force" style="margin-top:10px;">⚠️ 提前公布结果（有人缺票时）</button>' : ''}`;
+}
+function bindVote(){
+  document.querySelectorAll('#vote-list .chip').forEach(c => c.onclick = () => { send('vote', { targetId: c.dataset.id }); vibrate(20); });
+  const f = document.getElementById('force'); if(f) f.onclick = () => send('forceResult', {});
+}
+
+/* ============ 结果 ============ */
+function resultHTML(){
+  const st = S.state, r = st.lastResult || {};
+  let body;
+  if(r.tie){
+    body = '<div class="card result-box"><div class="emoji">🤝</div><div class="title">本轮平票，无人出局</div><div class="msg">得票最高者不止一人，进入下一轮描述。</div></div>';
+  } else {
+    body = `
+    <div class="card result-box">
+      <div class="emoji">${r.wasUndercover?'🕵️':'😢'}</div>
+      <div class="title">${escapeHtml(r.eliminatedName||'')} 被投票出局</div>
+      <div class="msg">${r.wasUndercover?'TA 是<b>卧底</b>！':'TA 是<b>平民</b>……'}</div>
+    </div>
+    <div class="card"><h2>得票情况</h2>
+      <div class="reveal-list">${(r.votes||[]).map(v=>`<div class="row"><span>${escapeHtml(v.name)}</span><span>${v.count} 票</span></div>`).join('')}</div>
+    </div>`;
+  }
+  const html = `
+  <div class="banner vote"><div class="round">第 ${st.round} 轮</div><div class="phase">📊 投票结果</div></div>
+  ${body}
+  ${st.me.isHost ? '<button class="btn btn-primary" id="next">进入下一轮</button>' : '<div class="card" style="text-align:center;"><div class="sub">等待房主进入下一轮…</div></div>'}`;
+  return html;
+}
+function bindResult(){ const b = document.getElementById('next'); if(b) b.onclick = () => send('next', {}); }
+
+/* ============ 结束 ============ */
+function endHTML(){
+  const st = S.state, me = st.me;
+  const civWin = st.winner === '平民';
+  return `
+  <div class="banner end"><div class="round">游戏结束</div><div class="phase">🏁 ${civWin?'平民获胜':'卧底获胜'}</div></div>
+  <div class="card result-box">
+    <div class="emoji">${civWin?'🎉':'🕵️'}</div>
+    <div class="title">${civWin?'平民阵营获胜！':'卧底笑到了最后！'}</div>
+  </div>
+  <div class="card">
+    <h2>身份揭晓</h2>
+    <div class="reveal-list">
+      ${st.players.map(p=>`
+        <div class="row">
+          <span>${escapeHtml(p.name)} <span class="badge ${p.isUndercover?'spy':'civ'}">${p.isUndercover?'卧底':'平民'}</span></span>
+          <span class="word">${escapeHtml(p.word)}</span>
+        </div>`).join('')}
+    </div>
+  </div>
+  ${me.isHost ? '<button class="btn btn-primary" id="again">🔁 再来一局</button>' : '<div class="card" style="text-align:center;"><div class="sub">等待房主再来一局…</div></div>'}`;
+}
+function bindEnd(){ const b = document.getElementById('again'); if(b) b.onclick = () => send('again', {}); }
+
+/* ============ 事件绑定分发 ============ */
+function bindByPhase(){
+  switch(S.state.phase){
+    case 'lobby': bindLobby(); break;
+    case 'deal': bindDeal(); break;
+    case 'describe': bindDescribe(); break;
+    case 'vote': bindVote(); break;
+    case 'result': bindResult(); break;
+    case 'end': bindEnd(); break;
+  }
+}
+
+/* ============ 词库 & 规则 ============ */
+function showGlossary(){
+  const WORDS = window.GEO_WORDS || [];
+  const byCat = {}; ['矿物学','岩石学','构造学'].forEach(c=>byCat[c]=[]);
+  WORDS.forEach(w => { byCat[w.cat].push(w); });
+  let html = `
+    <div class="brand"><div class="logo">📖</div><h1>学习词库</h1><p>本游戏全部专业词汇与释义</p></div>
+    <button class="btn btn-ghost" id="back" style="margin-bottom:14px;">← 返回</button>`;
+  ['矿物学','岩石学','构造学'].forEach(c=>{
+    html += `<div class="glossary-group">${c}</div><div class="card" style="margin-bottom:6px;">`;
+    byCat[c].forEach(w=>{
+      html += `<div class="glossary-item"><div class="head"><span class="term">${escapeHtml(w.a)}</span><span class="tag-cat cat-${c}">${c}</span></div><div class="def">${escapeHtml(w.da)}</div></div>`;
+      html += `<div class="glossary-item"><div class="head"><span class="term">${escapeHtml(w.b)}</span><span class="tag-cat cat-${c}">${c}</span></div><div class="def">${escapeHtml(w.db)}</div></div>`;
+    });
+    html += `</div>`;
+  });
+  $app.innerHTML = html;
+  document.getElementById('back').onclick = () => render();
+}
+function showRules(){
+  $app.innerHTML = `
+    <div class="brand"><div class="logo">📜</div><h1>游戏规则</h1><p>联机版</p></div>
+    <div class="card"><h2>玩法</h2><div class="sub" style="line-height:1.7;">
+      1️⃣ 房主创建房间，朋友扫码或输入房间号加入（每人在自己手机上操作）。<br><br>
+      2️⃣ 每人拿到一个词：平民词相同，卧底拿到相近但不同的词。<br><br>
+      3️⃣ 每轮依次用一句话描述自己的词，<b>不能直接说出词语</b>。<br><br>
+      4️⃣ 各自在手机上匿名投票，得票最多者出局；平票无人出局。<br><br>
+      5️⃣ <b>卧底全部出局 → 平民获胜</b>；卧底存活到「卧底数 ≥ 平民数」→ 卧底获胜。
+    </div></div>
+    <button class="btn btn-primary" id="back">我知道了</button>`;
+  document.getElementById('back').onclick = () => render();
+}
+
+/* ============ 启动 ============ */
+render();
+</script>
+</body>
+</html>

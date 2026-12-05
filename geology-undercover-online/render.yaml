@@ -1,0 +1,10 @@
+# Render 一键部署配置（Blueprint）
+# 使用方式：把本目录推送到 GitHub 后，在 Render 里 "New + Blueprint" 选择该仓库即可。
+services:
+  - type: web
+    name: geo-undercover
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
